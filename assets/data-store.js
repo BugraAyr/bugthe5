@@ -559,11 +559,20 @@
   }
 
   async function loadTmdbCache() {
+    let shared = {};
     try {
-      return (await idbGet(STORE_TMDB, 'cache')) || {};
+      const resp = await fetch('assets/tmdb-cache.json', { cache: 'no-store' });
+      if (resp.ok) shared = (await resp.json()) || {};
     } catch {
-      return {};
+      shared = {};
     }
+    let local = {};
+    try {
+      local = (await idbGet(STORE_TMDB, 'cache')) || {};
+    } catch {
+      local = {};
+    }
+    return { ...shared, ...local };
   }
 
   async function saveTmdbCache(cache) {

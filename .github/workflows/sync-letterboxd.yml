@@ -20,16 +20,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync latest logs from Letterboxd RSS
+      - name: Sync latest logs and TMDB metadata
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python sync_rss.py Bugthe
 
       - name: Commit updated data if changed
         run: |
-          if [ -n "$(git status --porcelain assets/initial-data.json)" ]; then
+          if [ -n "$(git status --porcelain assets/initial-data.json assets/tmdb-cache.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add assets/initial-data.json
-            git commit -m "chore: sync latest Letterboxd logs"
+            [ -f assets/tmdb-cache.json ] && git add assets/tmdb-cache.json
+            git commit -m "chore: sync latest Letterboxd logs & TMDB metadata"
             git push
           else
             echo "No changes to commit."
