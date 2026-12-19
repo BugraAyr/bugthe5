@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year in Review · Letterboxd Stats</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="assets/data-store.js" defer></script>
+  <script src="assets/charts.js" defer></script>
+  <script src="assets/year-review.js" defer></script>
+</head>
+<body class="yir-body">
+  <div class="yir-container">
+    <header class="yir-header">
+      <div class="lbxd-dots" aria-hidden="true">
+        <span class="dot-orange"></span>
+        <span class="dot-green"></span>
+        <span class="dot-blue"></span>
+      </div>
+      <h1><span id="yir-owner">Demo’s</span></h1>
+      <select class="select-pill" id="yir-year" aria-label="Year"></select>
+      <select class="select-pill" id="yir-mode" aria-label="Mode">
+        <option value="all">🎬 All Films</option>
+        <option value="cinema">🍿 Cinema</option>
+      </select>
+      <div class="yir-subtitle" id="yir-subtitle">A Year in Review</div>
+    </header>
+
+    <div id="yir-content"></div>
+
+    <footer class="yir-footer">
+      <a class="btn btn-sm" id="yir-full-link" href="index.html#stats">Full stats (wide screen) ↗</a>
+      <span id="yir-footer-meta">Letterboxd Stats Studio · Powered by your Letterboxd export</span>
+    </footer>
+  </div>
+
+  <!-- Detail Popover Modal -->
+  <div class="modal-backdrop" id="yir-detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="yir-detail-title">Details</h2>
+        <button class="modal-close" id="yir-detail-close">&times;</button>
+      </div>
+      <div id="yir-detail-body" style="font-size:0.84rem;"></div>
+    </div>
+  </div>
+</body>
+</html>

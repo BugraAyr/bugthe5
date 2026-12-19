@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letterboxd Stats Studio</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="assets/data-store.js" defer></script>
+  <script src="assets/charts.js" defer></script>
+  <script src="assets/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="lbxd-dots" aria-hidden="true">
+          <span class="dot-orange"></span>
+          <span class="dot-green"></span>
+          <span class="dot-blue"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title" id="brand-title">Demo · lbxd Stats</span>
+          <span class="brand-sub">Personal Cinema Analytics</span>
+        </div>
+      </div>
+
+      <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+        <span class="nav-icon">☰</span>
+        <span class="nav-label">Hide Sidebar</span>
+      </button>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-tab="stats"><span class="nav-icon">📊</span><span class="nav-label">Stats</span></button>
+        <button class="nav-item" data-tab="cinema"><span class="nav-icon">🍿</span><span class="nav-label">Cinema</span></button>
+        <button class="nav-item" data-tab="stream"><span class="nav-icon">💳</span><span class="nav-label">Stream</span></button>
+        <button class="nav-item" data-tab="technical"><span class="nav-icon">🔬</span><span class="nav-label">Technical</span></button>
+        <button class="nav-item" data-tab="tracking"><span class="nav-icon">🎯</span><span class="nav-label">Tracking</span></button>
+        <button class="nav-item" data-tab="queue"><span class="nav-icon">⏳</span><span class="nav-label">Queue</span></button>
+        <button class="nav-item" data-tab="lifetime_diary"><span class="nav-icon">📅</span><span class="nav-label">Lifetime Diary</span></button>
+        <button class="nav-item" data-tab="cinema_map"><span class="nav-icon">📍</span><span class="nav-label">Cinema History</span></button>
+        <button class="nav-item" data-tab="year_review"><span class="nav-icon">📱</span><span class="nav-label">Mobile Summary</span></button>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button class="sidebar-btn primary" id="btn-open-import" title="Import Letterboxd ZIP or CSV">
+          <span class="nav-icon">📥</span>
+          <span class="nav-label">Import ZIP / CSV</span>
+        </button>
+        <button class="sidebar-btn" id="btn-open-settings" title="Settings & TMDB API">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Settings &amp; TMDB</span>
+        </button>
+        <a class="sidebar-btn" href="year-in-review.html" title="Open Mobile Year in Review">
+          <span class="nav-icon">↗</span>
+          <span class="nav-label">Year in Review</span>
+        </a>
+        <div class="sidebar-footer-note" id="sidebar-footer-note">
+          Runs 100% in your browser.<br />No server or account login required.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar">
+        <div class="topbar-title-group">
+          <h1 id="page-heading">📊 Stats</h1>
+          <div class="topbar-subtitle" id="page-subtitle">Overview of your Letterboxd diary, ratings &amp; habits</div>
+        </div>
+        <div class="topbar-controls">
+          <span id="sync-status" style="font-size:0.75rem;color:var(--text-dim);"></span>
+          <select class="select-pill" id="year-selector" title="Focus year"></select>
+          <button class="btn btn-cyan btn-sm" id="btn-sync-rss" title="Fetch latest logs from your Letterboxd RSS feed">🔄 Sync RSS</button>
+          <button class="btn btn-sm" id="btn-toggle-legend" title="Toggle right legend">Legend</button>
+          <button class="btn btn-accent btn-sm" id="btn-top-import">Import Data</button>
+        </div>
+      </div>
+
+      <div class="demo-banner" id="demo-banner" style="display:none;">
+        <div>
+          <strong>Viewing Demo Data</strong> — Export your data from Letterboxd (<em>Settings → Data → Export Your Data</em>) and drop the ZIP here to replace this with your real stats.
+        </div>
+        <button class="btn btn-accent btn-sm" id="btn-banner-import">Upload Letterboxd ZIP</button>
+      </div>
+
+      <div id="tab-content"></div>
+    </main>
+
+    <!-- Right Legend Panel -->
+    <aside class="legend-panel" id="legend-panel">
+      <div class="legend-section">
+        <h3 class="legend-heading">Venues</h3>
+        <div id="legend-venues"></div>
+      </div>
+      <div class="legend-section">
+        <h3 class="legend-heading">Top Tags</h3>
+        <div id="legend-tags"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="import-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📥 Import Letterboxd Data</h2>
+        <button class="modal-close" data-close="import-modal">&times;</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0;">
+        Go to <strong>Letterboxd → Settings → Data → Export Your Data</strong>, download the <code>.zip</code> file, and drop it below. Everything is parsed locally in your browser and saved in IndexedDB.
+      </p>
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2rem;margin-bottom:6px;">📦</div>
+        <div style="font-weight:700;margin-bottom:4px;">Drop your Letterboxd .zip or .csv files here</div>
+        <div style="font-size:0.78rem;color:var(--text-dim);">Supports full export ZIP, or individual diary.csv, watched.csv, ratings.csv, watchlist.csv, reviews.csv</div>
+        <input type="file" id="file-input" multiple accept=".zip,.csv" style="display:none;" />
+      </div>
+      <div id="import-status" style="margin-top:12px;font-size:0.82rem;color:var(--cyan);"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Settings &amp; TMDB Enrichment</h2>
+        <button class="modal-close" data-close="settings-modal">&times;</button>
+      </div>
+      <div class="form-field">
+        <label for="set-profile-name">Display Name</label>
+        <input type="text" id="set-profile-name" placeholder="e.g. Alex" />
+      </div>
+      <div class="form-field">
+        <label for="set-lbxd-username">Letterboxd Username (Live RSS Sync)</label>
+        <input type="text" id="set-lbxd-username" placeholder="e.g. your_username" />
+        <div class="form-help">Automatically pulls your latest logs from <code>letterboxd.com/&lt;username&gt;/rss/</code> when you click <strong>Sync RSS</strong> or open the page.</div>
+      </div>
+      <div class="form-field" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="set-auto-sync" style="width:auto;" />
+        <label for="set-auto-sync" style="margin:0;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text-muted);cursor:pointer;">Auto-sync latest logs from RSS on page load</label>
+      </div>
+      <div class="form-field">
+        <label for="set-cinema-tags">🍿 Cinema Tags (comma-separated)</label>
+        <input type="text" id="set-cinema-tags" />
+        <div class="form-help">Any diary entry containing one of these tags is classified as Cinema.</div>
+      </div>
+      <div class="form-field">
+        <label for="set-stream-tags">💳 Stream Tags (comma-separated)</label>
+        <input type="text" id="set-stream-tags" />
+      </div>
+      <div class="form-field">
+        <label for="set-plex-tags">🌐 Plex / Local Tags (comma-separated)</label>
+        <input type="text" id="set-plex-tags" />
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div class="form-field">
+        <label for="set-tmdb-key">Optional TMDB API Key (v3 auth)</label>
+        <input type="password" id="set-tmdb-key" placeholder="Paste your free TMDB API key to load posters, directors, genres & runtimes" />
+        <div class="form-help">Stored only in your browser's localStorage. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <button class="btn btn-cyan btn-sm" id="btn-enrich-tmdb">✨ Enrich Films with TMDB</button>
+        <span id="tmdb-status" style="font-size:0.78rem;color:var(--text-muted);"></span>
+      </div>
+      <div class="progress-bar" id="tmdb-progress-wrap" style="display:none;"><div id="tmdb-progress-bar"></div></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-danger btn-sm" id="btn-clear-data">Reset to Demo Data</button>
+        <button class="btn btn-accent" id="btn-save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
