@@ -74,7 +74,7 @@
     document.title = `${name} · lbxd Stats`;
 
     const banner = document.getElementById('demo-banner');
-    banner.style.display = dataset.isDemo ? 'flex' : 'none';
+    if (banner) banner.style.display = dataset.isDemo ? 'flex' : 'none';
 
     const sel = document.getElementById('year-selector');
     sel.innerHTML = years.map(y => `<option value="${y}" ${y === focusYear ? 'selected' : ''}>${y}</option>`).join('');
@@ -160,7 +160,8 @@
     const openImport = () => document.getElementById('import-modal').classList.add('open');
     document.getElementById('btn-open-import').addEventListener('click', openImport);
     document.getElementById('btn-top-import').addEventListener('click', openImport);
-    document.getElementById('btn-banner-import').addEventListener('click', openImport);
+    const btnBannerImport = document.getElementById('btn-banner-import');
+    if (btnBannerImport) btnBannerImport.addEventListener('click', openImport);
     document.getElementById('btn-sync-rss').addEventListener('click', () => runRssSync(false));
     document.getElementById('btn-open-settings').addEventListener('click', () => {
       document.getElementById('set-profile-name').value = settings.profileName || '';
@@ -169,8 +170,6 @@
       document.getElementById('set-cinema-tags').value = settings.cinemaTags || '';
       document.getElementById('set-stream-tags').value = settings.streamTags || '';
       document.getElementById('set-plex-tags').value = settings.plexTags || '';
-      document.getElementById('set-tmdb-key').value = settings.tmdbApiKey || '';
-      document.getElementById('tmdb-status').textContent = '';
       document.getElementById('settings-modal').classList.add('open');
     });
 
@@ -222,52 +221,13 @@
         autoSyncRss: document.getElementById('set-auto-sync').checked,
         cinemaTags: document.getElementById('set-cinema-tags').value.trim(),
         streamTags: document.getElementById('set-stream-tags').value.trim(),
-        plexTags: document.getElementById('set-plex-tags').value.trim(),
-        tmdbApiKey: document.getElementById('set-tmdb-key').value.trim()
+        plexTags: document.getElementById('set-plex-tags').value.trim()
       });
       recompute();
       render();
       document.getElementById('settings-modal').classList.remove('open');
       if (settings.letterboxdUsername && settings.letterboxdUsername !== prevUser) {
         runRssSync(false);
-      }
-    });
-
-    // Clear data
-    document.getElementById('btn-clear-data').addEventListener('click', async () => {
-      if (!confirm('Clear your imported data and return to the demo dataset?')) return;
-      dataset = await S.clearActiveDataset();
-      recompute();
-      render();
-      document.getElementById('settings-modal').classList.remove('open');
-    });
-
-    // TMDB enrichment
-    document.getElementById('btn-enrich-tmdb').addEventListener('click', async () => {
-      const apiKey = document.getElementById('set-tmdb-key').value.trim();
-      const statusEl = document.getElementById('tmdb-status');
-      const wrap = document.getElementById('tmdb-progress-wrap');
-      const bar = document.getElementById('tmdb-progress-bar');
-      if (!apiKey) {
-        statusEl.textContent = 'Enter a TMDB API key first.';
-        return;
-      }
-      settings = S.saveSettings({ tmdbApiKey: apiKey });
-      wrap.style.display = 'block';
-      bar.style.width = '5%';
-      statusEl.textContent = 'Starting TMDB sync…';
-      try {
-        tmdbCache = await S.enrichWithTMDB(dataset, apiKey, (done, total, title) => {
-          const pct = total ? Math.round((done / total) * 100) : 100;
-          bar.style.width = pct + '%';
-          statusEl.textContent = `${done}/${total} · ${title}`;
-        });
-        statusEl.textContent = 'TMDB enrichment complete!';
-        bar.style.width = '100%';
-        recompute();
-        render();
-      } catch (err) {
-        statusEl.textContent = err.message;
       }
     });
 

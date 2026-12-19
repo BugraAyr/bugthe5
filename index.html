@@ -53,13 +53,14 @@
           <span class="nav-icon">⚙️</span>
           <span class="nav-label">Settings &amp; TMDB</span>
         </button>
+        <a class="sidebar-btn" href="links.html" title="Links">
+          <span class="nav-icon">🔗</span>
+          <span class="nav-label">Links</span>
+        </a>
         <a class="sidebar-btn" href="year-in-review.html" title="Open Mobile Year in Review">
           <span class="nav-icon">↗</span>
           <span class="nav-label">Year in Review</span>
         </a>
-        <div class="sidebar-footer-note" id="sidebar-footer-note">
-          Runs 100% in your browser.<br />No server or account login required.
-        </div>
       </div>
     </aside>
 
@@ -77,13 +78,6 @@
           <button class="btn btn-sm" id="btn-toggle-legend" title="Toggle right legend">Legend</button>
           <button class="btn btn-accent btn-sm" id="btn-top-import">Import Data</button>
         </div>
-      </div>
-
-      <div class="demo-banner" id="demo-banner" style="display:none;">
-        <div>
-          <strong>Viewing Demo Data</strong> — Export your data from Letterboxd (<em>Settings → Data → Export Your Data</em>) and drop the ZIP here to replace this with your real stats.
-        </div>
-        <button class="btn btn-accent btn-sm" id="btn-banner-import">Upload Letterboxd ZIP</button>
       </div>
 
       <div id="tab-content"></div>
@@ -155,21 +149,7 @@
         <label for="set-plex-tags">🌐 Plex / Local Tags (comma-separated)</label>
         <input type="text" id="set-plex-tags" />
       </div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-      <div class="form-field">
-        <label for="set-tmdb-key">Optional TMDB API Key (v3 auth)</label>
-        <input type="password" id="set-tmdb-key" placeholder="Paste your free TMDB API key to load posters, directors, genres & runtimes" />
-        <div class="form-help">Stored only in your browser's localStorage. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-        <button class="btn btn-cyan btn-sm" id="btn-enrich-tmdb">✨ Enrich Films with TMDB</button>
-        <span id="tmdb-status" style="font-size:0.78rem;color:var(--text-muted);"></span>
-      </div>
-      <div class="progress-bar" id="tmdb-progress-wrap" style="display:none;"><div id="tmdb-progress-bar"></div></div>
-
-      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-danger btn-sm" id="btn-clear-data">Reset to Demo Data</button>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px;">
         <button class="btn btn-accent" id="btn-save-settings">Save Settings</button>
       </div>
     </div>
