@@ -15,15 +15,15 @@
   let queueView = 'table';
 
   const TAB_META = {
-    stats: { title: '📊 Stats', sub: 'Overview of your Letterboxd diary, ratings & watching habits' },
+    stats: { title: '📊 Stats', sub: 'Overview of Bugthe’s Letterboxd diary, ratings & watching habits' },
     cinema: { title: '🍿 Cinema', sub: 'Theatrical visits, marathons, streaks & venue progress' },
     stream: { title: '💳 Stream', sub: 'Streaming & Plex/local watching history' },
     technical: { title: '🔬 Technical', sub: 'Directors, actors, genres, countries, languages & crowd comparison' },
-    tracking: { title: '🎯 Tracking', sub: 'Completion progress across your Letterboxd lists & decades' },
+    tracking: { title: '🎯 Tracking', sub: 'Completion progress across Letterboxd lists & decades' },
     queue: { title: '⏳ Queue', sub: 'Watchlist prioritization, search & random picker' },
-    lifetime_diary: { title: '📅 Lifetime Diary', sub: 'Multi-year calendar heatmaps across your entire diary' },
-    cinema_map: { title: '📍 Cinema History', sub: 'Tag & venue breakdown across your theater visits' },
-    year_review: { title: '📱 Mobile Summary', sub: 'Live preview of your mobile-first Year in Review' }
+    lifetime_diary: { title: '📅 Lifetime Diary', sub: 'Multi-year calendar heatmaps across the entire diary' },
+    cinema_map: { title: '📍 Cinema History', sub: 'Tag & venue breakdown across theater visits' },
+    year_review: { title: '📱 Mobile Summary', sub: 'Live preview of the mobile-first Year in Review' }
   };
 
   async function init() {
@@ -156,14 +156,13 @@
       render();
     });
 
-    // Modals
-    const openImport = () => document.getElementById('import-modal').classList.add('open');
-    document.getElementById('btn-open-import').addEventListener('click', openImport);
-    document.getElementById('btn-top-import').addEventListener('click', openImport);
-    const btnBannerImport = document.getElementById('btn-banner-import');
-    if (btnBannerImport) btnBannerImport.addEventListener('click', openImport);
-    document.getElementById('btn-sync-rss').addEventListener('click', () => runRssSync(false));
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
+    // Modals (guarded — hidden on personal live site)
+    const openImport = () => document.getElementById('import-modal')?.classList.add('open');
+    document.getElementById('btn-open-import')?.addEventListener('click', openImport);
+    document.getElementById('btn-top-import')?.addEventListener('click', openImport);
+    document.getElementById('btn-banner-import')?.addEventListener('click', openImport);
+    document.getElementById('btn-sync-rss')?.addEventListener('click', () => runRssSync(false));
+    document.getElementById('btn-open-settings')?.addEventListener('click', () => {
       document.getElementById('set-profile-name').value = settings.profileName || '';
       document.getElementById('set-lbxd-username').value = settings.letterboxdUsername || '';
       document.getElementById('set-auto-sync').checked = settings.autoSyncRss !== false;
