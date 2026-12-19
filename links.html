@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buğra · Links</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <style>
+    .links-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .links-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .links-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, var(--lbxd-orange), var(--lbxd-green), var(--lbxd-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #0d1117;
+    }
+    .links-name {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .links-handle {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin: 4px 0 20px;
+    }
+    .links-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .link-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .link-tile:hover {
+      transform: translateY(-1px);
+      border-color: var(--neon);
+      background: var(--surface);
+      text-decoration: none;
+    }
+    .link-tile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .link-tile-arrow {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .links-footer {
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="links-shell">
+    <main class="links-card">
+      <div class="links-avatar">B</div>
+      <h1 class="links-name">Buğra</h1>
+      <div class="links-handle">@Bugthe · Cinema &amp; TV</div>
+
+      <div class="links-stack">
+        <a class="link-tile" href="index.html">
+          <span class="link-tile-left"><span>📊</span><span>Letterboxd Stats Dashboard</span></span>
+          <span class="link-tile-arrow">↗</span>
+        </a>
+        <a class="link-tile" href="year-in-review.html">
+          <span class="link-tile-left"><span>📱</span><span>Year in Review</span></span>
+          <span class="link-tile-arrow">↗</span>
+        </a>
+        <a class="link-tile" href="https://letterboxd.com/Bugthe/" target="_blank" rel="noopener">
+          <span class="link-tile-left"><span>🎬</span><span>Letterboxd</span></span>
+          <span class="link-tile-arrow">↗</span>
+        </a>
+        <a class="link-tile" href="https://www.serializd.com/" target="_blank" rel="noopener">
+          <span class="link-tile-left"><span>📺</span><span>Serializd</span></span>
+          <span class="link-tile-arrow">↗</span>
+        </a>
+        <a class="link-tile" href="https://github.com/BugraAyr" target="_blank" rel="noopener">
+          <span class="link-tile-left"><span>💻</span><span>GitHub</span></span>
+          <span class="link-tile-arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="links-footer">bugraayr.github.io/bugthe5</div>
+    </main>
+  </div>
+</body>
+</html>

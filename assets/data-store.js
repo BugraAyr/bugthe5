@@ -574,7 +574,7 @@
     if (!apiKey) throw new Error('Please enter a TMDB API key first.');
     const cache = await loadTmdbCache();
     const unique = new Map();
-    dataset.diary.forEach(d => {
+    [...(dataset.diary || []), ...(dataset.watched || [])].forEach(d => {
       const k = filmKey(d.name, d.year);
       if (!unique.has(k)) unique.set(k, { name: d.name, year: d.year });
     });
