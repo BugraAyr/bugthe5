@@ -8,6 +8,7 @@ genres, countries, languages, runtimes, and TMDB crowd scores automatically.
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -24,6 +25,25 @@ TMDB_CACHE_PATH = BASE_DIR / "assets" / "tmdb-cache.json"
 
 def film_key(name, year):
     return f"{(name or '').lower().strip()}__{year or ''}"
+
+
+def fetch_tags(uri):
+    """Letterboxd RSS has no tags, so read them from the public diary entry page."""
+    if not uri:
+        return None
+    try:
+        req = urllib.request.Request(uri, headers={"User-Agent": "Mozilla/5.0 (LetterboxdStatsStudio)"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page = resp.read().decode("utf-8", errors="replace")
+        tags = []
+        for t in re.findall(r'href="/[^/"]+/tag/([^/"]+)/', page):
+            t = urllib.parse.unquote(t)
+            if t not in tags:
+                tags.append(t)
+        return tags
+    except Exception as e:
+        print(f"WARN: tag fetch failed for {uri}: {e}", file=sys.stderr)
+        return None
 
 
 def fetch_json(url):
@@ -136,7 +156,7 @@ def main():
 
     dataset = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     existing = {
-        f"{film_key(d.get('name'), d.get('year'))}__{d.get('date')}"
+        f"{film_key(d.get('name'), d.get('year'))}__{d.get('date')}": d
         for d in dataset.get("diary", [])
     }
     watched_keys = {
@@ -145,11 +165,12 @@ def main():
     }
 
     added = 0
+    tagged = 0
     for item in items:
         k = film_key(item.get("name"), item.get("year"))
         ek = f"{k}__{item.get('date')}"
         if ek not in existing:
-            dataset["diary"].append({
+            entry = {
                 "name": item["name"],
                 "year": item["year"],
                 "uri": item.get("uri", ""),
@@ -160,9 +181,18 @@ def main():
                 "tags": [],
                 "liked": False,
                 "reviewed": bool(item.get("reviewed")),
-            })
-            existing.add(ek)
+            }
+            dataset["diary"].append(entry)
+            existing[ek] = entry
             added += 1
+        entry = existing[ek]
+        if not entry.get("tags") and not entry.get("tagsChecked"):
+            tags = fetch_tags(item.get("uri") or entry.get("uri"))
+            if tags is not None:
+                entry["tags"] = tags
+                entry["tagsChecked"] = True
+                tagged += 1
+            time.sleep(0.5)
         if k not in watched_keys:
             dataset["watched"].append({
                 "name": item["name"],
@@ -173,10 +203,11 @@ def main():
             })
             watched_keys.add(k)
 
-    if added > 0:
+    if added > 0 or tagged > 0:
         dataset["diary"].sort(key=lambda d: d.get("date", ""))
+        dataset["lastSync"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         DATA_PATH.write_text(json.dumps(dataset, ensure_ascii=False), encoding="utf-8")
-        print(f"Added {added} new diary entries from @{username}.")
+        print(f"Added {added} new diary entries, fetched tags for {tagged} from @{username}.")
     else:
         print(f"No new entries for @{username}.")
 

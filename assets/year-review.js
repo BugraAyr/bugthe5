@@ -172,6 +172,7 @@
     const yearEntries = entries.filter(e => e.watchYear === selectedYear);
     const throughYear = entries.filter(e => e.watchYear <= selectedYear);
     const highlights = [...yearEntries].sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.date.localeCompare(a.date)).slice(0, 14);
+    const recent = [...entries].sort((a, b) => b.date.localeCompare(a.date) || (b.loggedDate || '').localeCompare(a.loggedDate || '')).slice(0, 12);
     const uniqueDates = Array.from(new Set(yearEntries.map(e => e.date))).sort();
     const streaks = S.computeStreaks(uniqueDates);
     const byDate = S.groupByDate(yearEntries);
@@ -185,6 +186,11 @@
     });
 
     root.innerHTML = `
+      <div class="card mb-14">
+        <div class="card-header"><h3 class="card-title">🕒 Son İzlenenler</h3><span class="card-meta">${recent[0] ? `Son log: ${recent[0].date}` : ''}</span></div>
+        <div class="poster-strip">${C.buildPosterStrip(recent, 12)}</div>
+      </div>
+
       <div class="card mb-14">
         <div class="card-header"><h3 class="card-title">Highlights — ${selectedYear}</h3><span class="card-meta">${yearEntries.length} diary entries</span></div>
         <div class="poster-strip">${C.buildPosterStrip(highlights, 14)}</div>

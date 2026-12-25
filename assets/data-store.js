@@ -159,7 +159,8 @@
     if (lowerTags.some(t => cinemaSet.some(k => t === k || t.includes(k)))) return 'cinema';
     if (lowerTags.some(t => plexSet.some(k => t === k || t.includes(k)))) return 'plex';
     if (lowerTags.some(t => streamSet.some(k => t === k || t.includes(k)))) return 'stream';
-    return 'other';
+    // Sinema etiketi yoksa varsayılan olarak stream say
+    return 'stream';
   }
 
   const VENUE_META = {
@@ -532,24 +533,39 @@
   }
 
   async function loadActiveDataset() {
+    let saved = null;
     try {
-      const saved = await idbGet(STORE_DATA, 'active');
-      if (saved && Array.isArray(saved.diary) && saved.zipImported) return saved;
+      saved = await idbGet(STORE_DATA, 'active');
     } catch (e) {
       console.warn('IndexedDB read failed, checking bundled data', e);
     }
+    // Always prefer the freshest bundled data (updated by GitHub Actions every few hours)
     try {
-      const resp = await fetch('assets/initial-data.json', { cache: 'no-store' });
+      const resp = await fetch(`assets/initial-data.json?t=${Date.now()}`, { cache: 'no-store' });
       if (resp.ok) {
         const bundled = await resp.json();
         if (bundled && Array.isArray(bundled.diary) && bundled.diary.length) {
+          // Keep any locally-synced entries newer than the bundled data
+          if (saved && Array.isArray(saved.diary)) {
+            const lastBundled = bundled.diary.reduce((m, d) => (d.date > m ? d.date : m), '');
+            const keys = new Set(bundled.diary.map(d => `${filmKey(d.name, d.year)}__${d.date}`));
+            saved.diary.forEach(d => {
+              const k = `${filmKey(d.name, d.year)}__${d.date}`;
+              if (d.date > lastBundled && !keys.has(k)) {
+                bundled.diary.push(d);
+                keys.add(k);
+              }
+            });
+            bundled.diary.sort((a, b) => a.date.localeCompare(b.date));
+          }
           await idbSet(STORE_DATA, 'active', bundled);
           return bundled;
         }
       }
     } catch (e) {
-      console.warn('Could not load assets/initial-data.json, using demo data', e);
+      console.warn('Could not load assets/initial-data.json, using cached data', e);
     }
+    if (saved && Array.isArray(saved.diary) && saved.diary.length) return saved;
     return buildDemoDataset();
   }
 
@@ -561,7 +577,7 @@
   async function loadTmdbCache() {
     let shared = {};
     try {
-      const resp = await fetch('assets/tmdb-cache.json', { cache: 'no-store' });
+      const resp = await fetch(`assets/tmdb-cache.json?t=${Date.now()}`, { cache: 'no-store' });
       if (resp.ok) shared = (await resp.json()) || {};
     } catch {
       shared = {};
@@ -572,7 +588,7 @@
     } catch {
       local = {};
     }
-    return { ...shared, ...local };
+    return { ...local, ...shared };
   }
 
   async function saveTmdbCache(cache) {

@@ -297,7 +297,13 @@
       .map(([d, arr]) => ({ decade: d, count: arr.length, avg: S.mean(arr) }))
       .sort((a, b) => b.avg - a.avg);
 
+    const recent = [...entries].sort((a, b) => b.date.localeCompare(a.date) || (b.loggedDate || '').localeCompare(a.loggedDate || '')).slice(0, 12);
+
     el.innerHTML = `
+      <div class="card mb-14">
+        <div class="card-header"><h3 class="card-title">🕒 Son İzlenenler</h3><span class="card-meta">${dataset.lastSync ? `Güncellendi: ${new Date(dataset.lastSync).toLocaleString('tr-TR')}` : (recent[0] ? `Son log: ${recent[0].date}` : '')}</span></div>
+        <div class="poster-strip">${C.buildPosterStrip(recent, 12)}</div>
+      </div>
       <div class="kpi-strip">
         <div class="kpi-card">
           <span class="kpi-label">Total Films</span>
